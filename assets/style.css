@@ -1303,7 +1303,7 @@ body,
   .ep-hero {
     min-height: 0;
     align-items: flex-start;
-    padding: 122px 24px 76px;
+    padding: 122px 24px 118px;
   }
   .ep-hero::before {
     content: "";
