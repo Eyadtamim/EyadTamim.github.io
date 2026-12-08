@@ -1300,6 +1300,11 @@ body,
 }
 
 @media (max-width: 999px) {
+  .ep-hero {
+    min-height: 0;
+    align-items: flex-start;
+    padding: 122px 24px 76px;
+  }
   .ep-hero::before {
     content: "";
     position: absolute;
