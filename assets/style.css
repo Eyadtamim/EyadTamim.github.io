@@ -1317,3 +1317,13 @@ body,
     filter: brightness(0.66) saturate(0.8) contrast(1.05);
   }
 }
+/* ---- mobile hero: studio B&W portrait ---- */
+@media (max-width: 999px) {
+  .ep-hero::before {
+    background:
+      radial-gradient(ellipse 108% 52% at 16% 22%, rgba(13,12,18,.94) 0%, rgba(13,12,18,.55) 56%, rgba(13,12,18,.02) 100%),
+      linear-gradient(180deg, rgba(13,12,18,.30) 0%, rgba(13,12,18,0) 28%, rgba(13,12,18,.34) 64%, rgba(13,12,18,.96) 100%),
+      url("1-portrait-studio.jpg") 56% 2% / cover no-repeat;
+    filter: brightness(0.96) contrast(1.05);
+  }
+}
