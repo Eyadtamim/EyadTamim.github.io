@@ -1347,3 +1347,10 @@ body,
     mask-composite: intersect;
   }
 }
+/* desktop portrait: a touch larger than the first pass */
+@media (min-width: 1000px) {
+  .ep-hero-in::after {
+    right: calc(-1 * max(0px, (100vw - 1200px) / 4 + 10px));
+    width: clamp(340px, 44vw, 620px);
+  }
+}
