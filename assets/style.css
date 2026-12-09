@@ -1327,3 +1327,23 @@ body,
     filter: brightness(0.96) contrast(1.05);
   }
 }
+
+/* ---- desktop hero: studio B&W portrait, seated clear of the nav ---- */
+@media (min-width: 1000px) {
+  .ep-hero-in::after {
+    top: 10px;
+    right: calc(-1 * max(0px, (100vw - 1200px) / 4 - 50px));
+    width: clamp(340px, 36vw, 500px);
+    background-image: url("1-portrait-studio.jpg");
+    background-position: 50% 46%;
+    filter: brightness(0.93) contrast(1.04);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 2%, #000 30%, #000 76%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 12%, #000 74%, transparent 100%);
+    mask-image:
+      linear-gradient(to right, transparent 2%, #000 30%, #000 76%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 12%, #000 74%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
