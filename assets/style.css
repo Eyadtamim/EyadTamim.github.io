@@ -1284,17 +1284,19 @@ body,
   .ep-hero-in::after {
     content: "";
     position: absolute;
-    top: -110px;
-    right: -150px;
-    width: clamp(360px, 46vw, 680px);
+    top: -20px;
+    right: calc(-1 * max(0px, (100vw - 1200px) / 4 + 10px) - 40px - 5vw);
+    width: clamp(360px, 47vw, 680px);
     aspect-ratio: 4 / 5;
-    background: url("portrait-soft.jpg") center / cover no-repeat;
-    filter: brightness(0.9) contrast(1.03);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 100%), linear-gradient(to bottom, transparent 0%, #000 26%, #000 74%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 100%), linear-gradient(to bottom, transparent 0%, #000 26%, #000 74%, transparent 100%);
+    background: url("1-portrait-studio.jpg") 72% 0% / 145% auto no-repeat;
+    background-color: #121213;
+    background-blend-mode: lighten;
+    filter: brightness(0.93) contrast(1.04);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 3%, #000 66%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 3%, #000 66%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
-    z-index: 1;
+    z-index: -1;
     pointer-events: none;
   }
 }
@@ -1328,29 +1330,3 @@ body,
   }
 }
 
-/* ---- desktop hero: studio B&W portrait, seated clear of the nav ---- */
-@media (min-width: 1000px) {
-  .ep-hero-in::after {
-    top: 10px;
-    right: calc(-1 * max(0px, (100vw - 1200px) / 4 - 50px));
-    width: clamp(340px, 36vw, 500px);
-    background-image: url("1-portrait-studio.jpg");
-    background-position: 50% 46%;
-    filter: brightness(0.93) contrast(1.04);
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 2%, #000 30%, #000 76%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 12%, #000 74%, transparent 100%);
-    mask-image:
-      linear-gradient(to right, transparent 2%, #000 30%, #000 76%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 12%, #000 74%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-}
-/* desktop portrait: a touch larger than the first pass */
-@media (min-width: 1000px) {
-  .ep-hero-in::after {
-    right: calc(-1 * max(0px, (100vw - 1200px) / 4 + 10px));
-    width: clamp(340px, 44vw, 620px);
-  }
-}
