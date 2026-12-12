@@ -1280,7 +1280,19 @@ body,
 .ep-hero-in { position: relative; z-index: 2; }
 
 @media (min-width: 1000px) {
-  .ep-hero { overflow: hidden; }
+  /* Desktop hero runs wider than the 1200px sections below it: the headline
+     sits nearer the left page edge and the portrait hangs off the right one,
+     which is the room that keeps the word and the figure apart. */
+  .ep-hero {
+    overflow: hidden;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  .ep-hero-in { max-width: 1320px; }
+  .ep-scroll { left: 32px; }
+  /* Header follows the same width so the logo, the headline and the scroll
+     cue share one left edge at every desktop width. */
+  .ep-nav { padding-left: max(32px, calc((100% - 1320px) / 2)); padding-right: max(32px, calc((100% - 1320px) / 2)); }
   .ep-hero-in::after {
     --pw: clamp(380px, 50vw, 720px);
     content: "";
@@ -1288,7 +1300,19 @@ body,
     /* The box starts 100px above the photo so the top feather has empty backdrop
        to fade through; the photo keeps its old offset (100px below the box top). */
     top: -120px;
-    right: calc(-0.179 * var(--pw));
+    /* The box hangs past the container's right edge by exactly the amount
+       that leaves ~55px between the end of "TAMIM" and his silhouette:
+       0.81 * width is the part of the box left of the figure, 3.51em is the
+       width of "TAMIM" in Arial Black at the .ep-name size, and the container
+       is min(1320px, viewport - 64px padding - 15px scrollbar allowance).
+       Widening the hero and hanging the portrait both move the same gap, so
+       this holds from 1000px up to any wide screen. */
+    right: calc(
+      -1 * (
+        55px + 0.81 * var(--pw) + 3.51 * min(17vw, 220px)
+          - min(1320px, 100vw - 79px)
+      )
+    );
     width: var(--pw);
     height: calc(var(--pw) * 1.25 + 100px);
     background: url("1-portrait-studio.jpg") 72% 100px / 145% auto no-repeat;
