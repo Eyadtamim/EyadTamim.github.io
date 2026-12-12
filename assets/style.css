@@ -1330,3 +1330,6 @@ body,
   }
 }
 
+
+/* Hero spacing: park the portrait's visible right edge on the container's right edge, so the hero sits centred with equal gaps (0.179 = the right-hand mask fade). */
+@media (min-width: 1000px) { .ep-hero-in::after { right: calc(-0.179 * clamp(360px, 47vw, 680px)); } }
