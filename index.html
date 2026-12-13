@@ -33,5 +33,26 @@
 <body>
 <div id="root"></div>
 <script src="assets/app.js"></script>
+<script>
+/* The footer prints the year from the clock. This keeps a tab that is left
+   open across New Year showing the current year as well. */
+(function () {
+  function syncYear() {
+    var foot = document.querySelector(".ep-foot");
+    if (!foot) return;
+    var year = String(new Date().getFullYear());
+    var walker = document.createTreeWalker(foot, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && /\u00a9\s*\d{4}/.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace(/\u00a9\s*\d{4}/, "\u00a9 " + year);
+      }
+    }
+  }
+  syncYear();
+  window.addEventListener("load", syncYear);
+  setInterval(syncYear, 60 * 60 * 1000);
+})();
+</script>
 </body>
 </html>
