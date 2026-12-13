@@ -15,6 +15,10 @@ body,
   --violet: #7a5cff;
   --ink: #f5f2ea;
   --mute: #a29fae;
+  /* One content width for the whole page: the hero, the sections and the
+     detail rows all size from it, so their text shares a left edge at every
+     desktop width instead of the hero running wider than the sections. */
+  --page-w: 1320px;
   position: relative;
   overflow: hidden;
   background: #0d0c12;
@@ -245,7 +249,7 @@ body,
   );
 }
 .ep-hero-in {
-  max-width: 1200px;
+  max-width: var(--page-w);
   width: 100%;
   margin: 0 auto;
 }
@@ -464,7 +468,9 @@ body,
 }
 .ep-sec {
   position: relative;
-  max-width: 1200px;
+  /* page width plus the 48px side padding the sections use from 800px up, so
+     the text itself lands on --page-w */
+  max-width: calc(var(--page-w) + 96px);
   margin: 0 auto;
   padding: 70px 24px;
 }
@@ -1288,11 +1294,12 @@ body,
     padding-left: 32px;
     padding-right: 32px;
   }
-  .ep-hero-in { max-width: 1320px; }
+  .ep-hero-in { max-width: var(--page-w); }
   .ep-scroll { left: 32px; }
-  /* Header follows the same width so the logo, the headline and the scroll
-     cue share one left edge at every desktop width. */
-  .ep-nav { padding-left: max(32px, calc((100% - 1320px) / 2)); padding-right: max(32px, calc((100% - 1320px) / 2)); }
+  /* Header runs the full width of the page: the logo sits on the page's left
+     edge and the links on its right edge, inset by the same 32px the hero and
+     the scroll cue use, instead of being boxed in by the content width. */
+  .ep-nav { padding-left: 32px; padding-right: 32px; }
   .ep-hero-in::after {
     --pw: clamp(380px, 50vw, 720px);
     content: "";
