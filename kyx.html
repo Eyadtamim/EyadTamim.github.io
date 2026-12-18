@@ -253,7 +253,8 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
   <p class="kicker">01 — The problem</p>
   <h2>Booking a pitch is four phone calls and a <em>group chat</em></h2>
   <p>Booking a five-a-side pitch today is fragmented from the first minute. A player calls venues one by one to ask what is free, availability is unclear when they get an answer, prices change between venues, and organising ten people is its own job.</p>
-  <p>The design goal I set was simple to say and hard to hit: make booking a pitch as easy as booking a restaurant table — under three minutes from search to confirmation.</p>
+  <p>The design goal I set was simple to say and hard to hit: make booking a pitch as easy as booking a restaurant table, under three minutes from search to confirmation.</p>
+  <p>The problem statement puts it as a loss on both sides. Players lose time and certainty; venue owners lose money, because they have empty slots they cannot fill when discovery only happens offline.</p>
   <ul class="points">
     <li><span class="n">01</span><div><b>No visibility</b><span>Players call venues one at a time because there is no single place that shows what is actually free tonight.</span></div></li>
     <li><span class="n">02</span><div><b>Painful group coordination</b><span>The organiser chases confirmations and collects money from nine other people, usually by hand.</span></div></li>
@@ -264,12 +265,11 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
 <section class="block"><div class="wrap">
   <p class="kicker">02 — Research</p>
   <h2>What nine players and three competitors <em>told me</em></h2>
-  <p>I ran a nine-person survey, analysed three competitors in the booking space, and built two personas from the results. The survey pointed at three things players wanted before anything else: compare several pitches in one place, read reviews from people who had played there, and split the cost inside the app.</p>
-  <p>The competitor analysis showed the same gap in every product I looked at: they stop at the booking. Nobody carried the group — the invites, the money, the reminder — through to the match.</p>
-  <div class="gallery">
-    <figure data-reveal><div class="shot"><img src="cs-kyx-2.webp" alt="Problem statement and the four failures in the current flow" loading="lazy" decoding="async" width="1240"></div><figcaption>Problem statement and the four failures in the current flow</figcaption></figure>
-    <figure data-reveal><div class="shot"><img src="cs-kyx-3.webp" alt="Personas and the research summary" loading="lazy" decoding="async" width="1240"></div><figcaption>Personas and the research summary</figcaption></figure>
-  </div>
+  <p>I ran a nine-person survey, analysed three competitors in the booking space, and built two personas from the results.</p>
+  <p>The survey is the part that set the direction. Out of nine people, two booked through an app at all. The rest still book offline, by phone or through a group chat, which is why the flow had to work for someone who has never booked a pitch on a screen.</p>
+  <p>Players asked for three things before anything else: compare several pitches in one place, read reviews from people who had played there, and split the cost inside the app.</p>
+  <p>The persona in the case study is a 24-year-old player in Egypt. Her problem is not finding a pitch, it is comparing them, because she has no way to see the alternatives nearby. So she phones the venue every week to reconfirm the same slot, asks friends for recommendations when it is taken, and wants the two things the phone cannot give her: a recurring booking and instant confirmation instead of phone tag.</p>
+  <p>The competitor analysis showed the same gap in every product I looked at: they stop at the booking. None of them carried the group, the invites, the money and the reminder, through to the match.</p>
 </div></section>
 <section class="block"><div class="wrap">
   <p class="kicker">03 — The solution</p>
@@ -278,26 +278,23 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
   <p>The four steps are the spine of the product: search by area, time and sport; compare pitches with price, surface and reviews side by side; book with the slot confirmed; then invite the players by link and split the cost, so the organiser is not the bank.</p>
   <ul class="points">
     <li><span class="n">01</span><div><b>A unified marketplace</b><span>Football and padel pitches in one place, with live availability instead of phone calls.</span></div></li>
-    <li><span class="n">02</span><div><b>Trust built in</b><span>Reviews from real players and a confirmed slot, so the booking is not a promise.</span></div></li>
-    <li><span class="n">03</span><div><b>Split payments</b><span>Book first, then invite and split — the organiser stops fronting the money.</span></div></li>
-    <li><span class="n">04</span><div><b>Retention</b><span>Rebooking and reminders for the weekly game, because the same group plays every week.</span></div></li>
+    <li><span class="n">02</span><div><b>Trust built in</b><span>Reviews from real players and a cancellation policy shown before payment, so the booking is not a promise.</span></div></li>
+    <li><span class="n">03</span><div><b>Split payments</b><span>Book first, then invite and split. The organiser stops fronting the money.</span></div></li>
+    <li><span class="n">04</span><div><b>Retention</b><span>Recurring bookings for the regulars who play every week, and one-tap rebooking for everyone else.</span></div></li>
   </ul>
 </div></section>
 <section class="block"><div class="wrap">
   <p class="kicker">04 — Process</p>
   <h2>Research, define, ideation, design</h2>
   <p>The project followed the process in the case study: research and survey, defining the problem and the audience, ideation on the booking and payment flow, then design across about twenty mobile screens with a linked Figma prototype.</p>
-  <p>Most of the design work sat in the split-payment step — who pays, what happens when one player drops out, and how the organiser sees the state of the group without chasing anybody.</p>
-  <div class="gallery">
-    <figure data-reveal><div class="shot"><img src="cs-kyx-4.webp" alt="Competitor analysis" loading="lazy" decoding="async" width="1240"></div><figcaption>Competitor analysis</figcaption></figure>
-    <figure data-reveal><div class="shot"><img src="cs-kyx-5.webp" alt="From the problem statement to the four-step flow" loading="lazy" decoding="async" width="1240"></div><figcaption>From the problem statement to the four-step flow</figcaption></figure>
-  </div>
+  <p>Most of the design work sat in the split-payment step: who pays, what happens when one player drops out, and how the organiser sees the state of the group without chasing anybody.</p>
+  <p>The framing I worked from was a single question, how might we make booking a pitch as easy as booking a table. The answers the design commits to are the ones the research asked for: trust built in through ratings and a cancellation policy shown before payment, instant confirmation, and a route back for the same group next week.</p>
 </div></section>
 <section class="block"><div class="wrap">
   <p class="kicker">05 — What I would do next</p>
   <h2>The part that is still a <em>drawing</em></h2>
   <p>The flow is designed and prototyped; the next step is real venue availability data, because the promise of "live" is only as good as the data behind it.</p>
-  <p>After that: a payments test with a small group, and a lightweight organiser view — the person who books is the user who decides whether the app survives.</p>
+  <p>After that: a payments test with a small group, and a lightweight organiser view, because the person who books is the user who decides whether the app survives.</p>
 </div></section>
 <section class="end"><div class="wrap">
   <h2>The full flow, screen by screen</h2>
