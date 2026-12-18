@@ -1641,7 +1641,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     "uniform vec2 uOff;",
     "uniform float uContrast;",
     "uniform float uBright;",
-    "uniform float uTime;",
     "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
     "float vnoise(vec2 p){",
     "  vec2 i = floor(p), f = fract(p);",
@@ -1658,36 +1657,23 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     "void main(){",
     "  vec2 uv = uOff + vUv * uScale;",
     "  float p = clamp(uP, 0.0, 1.0);",
-    /* a soft wave carries the melt across the photo instead of everything blurring at once */
+    /* a soft wave carries the streak across the photo instead of everything blurring at once */
     "  float m = vUv.x * 0.72 + (1.0 - vUv.y) * 0.28;",
     "  float front = mix(-0.60, 1.60, p);",
     "  float passed = 1.0 - smoothstep(front - 0.42, front + 0.42, m);",
-    "  float field = fbm(vUv * 2.4 + vec2(uTime * 0.05, -uTime * 0.04));",
-    "  float amt = p * passed * (0.55 + 0.85 * field);",
-    /* slow turbulence pushes the lookup around, so the melt flows rather than sits still */
-    "  vec2 q = vUv * 2.0 + vec2(uTime * 0.035, -uTime * 0.028);",
-    "  float n1 = fbm(q);",
-    "  float n2 = fbm(q * 1.37 + 19.3);",
-    "  vec2 nv = vec2(n1, n2) - 0.5;",
-    "  vec2 dir = normalize(nv + vec2(0.0001));",
-    "  vec2 suv = uv + nv * 2.0 * 0.0095 * amt;",
-    "  float r = 0.0115 * amt;",
-    "  float lod = log2(max(1.0, r * uImg.x * 0.26));",
+    /* the streak length varies a little across the frame, the direction never does */
+    "  float field = fbm(vUv * 2.2 + 7.3);",
+    "  float amt = p * passed * (0.75 + 0.50 * field);",
+    "  vec2 dir = vec2(0.9701, -0.2425);",
+    "  float len = 0.030 * amt;",
+    "  float spacing = 2.0 * len * uImg.x / 19.0;",
+    "  float lod = log2(max(1.0, spacing * 0.7));",
     "  vec3 acc = vec3(0.0);",
     "  float wsum = 0.0;",
-    /* soft disc, then a smear along the turbulence direction so it reads as flowing, not just blurred */
-    "  for (int i = 0; i < 10; i++) {",
-    "    float fi = float(i);",
-    "    float ang = fi * 2.3999632 + field * 2.4;",
-    "    float rad = sqrt((fi + 0.5) / 10.0) * r;",
-    "    float w = 1.0 - 0.40 * (fi / 10.0);",
-    "    acc += textureLod(uTex, suv + vec2(cos(ang), sin(ang)) * rad, lod).rgb * w;",
-    "    wsum += w;",
-    "  }",
-    "  for (int i = 0; i < 8; i++) {",
-    "    float k = float(i) / 3.5 - 1.0;",
-    "    float w = 1.0 - 0.80 * abs(k);",
-    "    acc += textureLod(uTex, suv + dir * k * r * 1.15, lod).rgb * w;",
+    "  for (int i = 0; i < 20; i++) {",
+    "    float k = float(i) / 9.5 - 1.0;",
+    "    float w = 1.0 - 0.35 * k * k;",
+    "    acc += textureLod(uTex, uv + dir * k * len, lod).rgb * w;",
     "    wsum += w;",
     "  }",
     "  vec3 col = acc / wsum;",
@@ -1705,7 +1691,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   var cv = document.createElement("canvas");
   cv.className = "gate__fx";
   cv.setAttribute("aria-hidden", "true");
-  var gl = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+  var gl = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power", preserveDrawingBuffer: true });
   if (!gl) return;
 
   function shader(type, src) {
@@ -1735,7 +1721,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   var uImg = gl.getUniformLocation(prog, "uImg");
   var uScale = gl.getUniformLocation(prog, "uScale");
   var uOff = gl.getUniformLocation(prog, "uOff");
-  var uTime = gl.getUniformLocation(prog, "uTime");
   var tex = gl.createTexture();
   var p = 0, on = false, raf = 0, last = 0, ready = false, failed = false;
 
@@ -1778,9 +1763,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     return true;
   }
 
-  function draw(now) {
+  function draw() {
     gl.uniform1f(uP, p);
-    gl.uniform1f(uTime, now / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     cv.style.opacity = p > 0.0005 ? "1" : "0";
   }
@@ -1790,14 +1774,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     var dt = Math.min(64, now - last);
     last = now;
     p = Math.max(0, Math.min(1, p + (on ? dt / IN_MS : -dt / OUT_MS)));
-    draw(now);
-    /* keep drifting while the pointer stays on the card; stop dead once it has settled back */
-    if (on || p > 0) {
+    draw();
+    if ((on && p < 1) || (!on && p > 0)) {
       raf = requestAnimationFrame(frame);
     } else {
       raf = 0;
       last = 0;
-      cv.style.opacity = "0";
+      /* settle: the effect stays visible at full strength while the pointer rests,
+         and only clears once it has faded all the way out */
+      if (!on) cv.style.opacity = "0";
+      else cv.style.opacity = "1";
     }
   }
 
@@ -1813,8 +1799,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     on = true;
     run();
   });
-  card.addEventListener("pointerleave", function () {
+  /* a leave whose own coordinates are still inside the card is a hit-test hiccup, not a real exit */
+  card.addEventListener("pointerleave", function (e) {
     if (!ready) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    if (el && card.contains(el)) return;
     on = false;
     run();
   });
@@ -1823,14 +1812,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     on = false;
     run();
   });
+  card.addEventListener("pointermove", function (e) {
+    if (on || !ready) return;
+    if (p > 0) return;
+    on = true;
+    run();
+  });
 
   /* if the card slides out from under a still pointer, let it settle back */
   var mx = -1, my = -1;
   addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
   addEventListener("scroll", function () {
-    if (!on || !ready) return;
-    var r = card.getBoundingClientRect();
-    if (mx < r.left || mx > r.right || my < r.top || my > r.bottom) { on = false; run(); }
+    if (!on || !ready || mx < 0 || my < 0) return;
+    var el = document.elementFromPoint(mx, my);
+    if (!el || !card.contains(el)) { on = false; run(); }
   }, { passive: true });
 
   addEventListener("resize", function () { if (ready) size(); });
