@@ -1612,6 +1612,247 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 </script>
 
 
+<!-- fx:start -->
+<style>
+.gate__fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;z-index:1}
+</style>
+<script>
+/* ---------- pixel dissolve on the hero portrait card ---------- */
+(function () {
+  var mqFine = window.matchMedia ? matchMedia("(hover: hover) and (pointer: fine)") : null;
+  var mqReduce = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+  if (!mqFine || !mqFine.matches) return;          /* touch and coarse pointers never get a canvas */
+  if (mqReduce && mqReduce.matches) return;
 
+  var card = document.getElementById("gateCard");
+  var img = document.getElementById("gatePhoto");
+  if (!card || !img) return;
+
+  var VS = "#version 300 es\nin vec2 aPos;\nout vec2 vUv;\nvoid main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }";
+  var FS = [
+    "#version 300 es",
+    "precision highp float;",
+    "in vec2 vUv;",
+    "out vec4 outColor;",
+    "uniform sampler2D uTex;",
+    "uniform float uP;",
+    "uniform vec2 uImg;",
+    "uniform vec2 uScale;",
+    "uniform vec2 uOff;",
+    "uniform float uContrast;",
+    "uniform float uBright;",
+    "uniform float uTime;",
+    "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
+    "float vnoise(vec2 p){",
+    "  vec2 i = floor(p), f = fract(p);",
+    "  vec2 u = f * f * (3.0 - 2.0 * f);",
+    "  float a = hash(i), b = hash(i + vec2(1.0, 0.0));",
+    "  float c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));",
+    "  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);",
+    "}",
+    "float fbm(vec2 p){",
+    "  float s = 0.0, a = 0.5;",
+    "  for (int i = 0; i < 4; i++) { s += a * vnoise(p); p = p * 2.03 + 11.7; a *= 0.5; }",
+    "  return s;",
+    "}",
+    "void main(){",
+    "  vec2 uv = uOff + vUv * uScale;",
+    "  float p = clamp(uP, 0.0, 1.0);",
+    /* a soft wave carries the melt across the photo instead of everything blurring at once */
+    "  float m = vUv.x * 0.72 + (1.0 - vUv.y) * 0.28;",
+    "  float front = mix(-0.60, 1.60, p);",
+    "  float passed = 1.0 - smoothstep(front - 0.42, front + 0.42, m);",
+    "  float field = fbm(vUv * 2.4 + vec2(uTime * 0.05, -uTime * 0.04));",
+    "  float amt = p * passed * (0.55 + 0.85 * field);",
+    /* slow turbulence pushes the lookup around, so the melt flows rather than sits still */
+    "  vec2 q = vUv * 2.0 + vec2(uTime * 0.035, -uTime * 0.028);",
+    "  float n1 = fbm(q);",
+    "  float n2 = fbm(q * 1.37 + 19.3);",
+    "  vec2 nv = vec2(n1, n2) - 0.5;",
+    "  vec2 dir = normalize(nv + vec2(0.0001));",
+    "  vec2 suv = uv + nv * 2.0 * 0.0095 * amt;",
+    "  float r = 0.0115 * amt;",
+    "  float lod = log2(max(1.0, r * uImg.x * 0.26));",
+    "  vec3 acc = vec3(0.0);",
+    "  float wsum = 0.0;",
+    /* soft disc, then a smear along the turbulence direction so it reads as flowing, not just blurred */
+    "  for (int i = 0; i < 10; i++) {",
+    "    float fi = float(i);",
+    "    float ang = fi * 2.3999632 + field * 2.4;",
+    "    float rad = sqrt((fi + 0.5) / 10.0) * r;",
+    "    float w = 1.0 - 0.40 * (fi / 10.0);",
+    "    acc += textureLod(uTex, suv + vec2(cos(ang), sin(ang)) * rad, lod).rgb * w;",
+    "    wsum += w;",
+    "  }",
+    "  for (int i = 0; i < 8; i++) {",
+    "    float k = float(i) / 3.5 - 1.0;",
+    "    float w = 1.0 - 0.80 * abs(k);",
+    "    acc += textureLod(uTex, suv + dir * k * r * 1.15, lod).rgb * w;",
+    "    wsum += w;",
+    "  }",
+    "  vec3 col = acc / wsum;",
+    "  col = ((col - 0.5) * uContrast + 0.5) * uBright;",
+    "  outColor = vec4(clamp(col, 0.0, 1.0), 1.0);",
+    "}"
+  ].join("\n");
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var IN_MS = 700, OUT_MS = 560;
+  /* these two must stay in step with .gate__photo's CSS filter, so the handover is invisible */
+  var CONTRAST = 1.05, BRIGHT = 1.08;
+  var POS_X = 0.5, POS_Y = 0.24;   /* .gate__photo object-position */
+
+  var cv = document.createElement("canvas");
+  cv.className = "gate__fx";
+  cv.setAttribute("aria-hidden", "true");
+  var gl = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+  if (!gl) return;
+
+  function shader(type, src) {
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return;
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var aPos = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1i(gl.getUniformLocation(prog, "uTex"), 0);
+  gl.uniform1f(gl.getUniformLocation(prog, "uContrast"), CONTRAST);
+  gl.uniform1f(gl.getUniformLocation(prog, "uBright"), BRIGHT);
+
+  var uP = gl.getUniformLocation(prog, "uP");
+  var uImg = gl.getUniformLocation(prog, "uImg");
+  var uScale = gl.getUniformLocation(prog, "uScale");
+  var uOff = gl.getUniformLocation(prog, "uOff");
+  var uTime = gl.getUniformLocation(prog, "uTime");
+  var tex = gl.createTexture();
+  var p = 0, on = false, raf = 0, last = 0, ready = false, failed = false;
+
+  card.appendChild(cv);
+
+  function size() {
+    var w = card.clientWidth, h = card.clientHeight;
+    if (!w || !h) return;
+    var cw = Math.round(w * DPR), ch = Math.round(h * DPR);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    var iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
+    var sc = Math.max(cw / iw, ch / ih);
+    var sw = cw / sc / iw, sh = ch / sc / ih;
+    gl.viewport(0, 0, cw, ch);
+    gl.uniform2f(uScale, sw, sh);
+    /* flip Y is on, so the offset is measured from the bottom of the source */
+    gl.uniform2f(uOff, (1 - sw) * POS_X, (1 - sh) * (1 - POS_Y));
+  }
+
+  function upload() {
+    if (failed) return false;
+    if (!img.naturalWidth) return false;
+    try {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform2f(uImg, img.naturalWidth, img.naturalHeight);
+    } catch (err) {
+      failed = true;
+      if (cv.parentNode) cv.parentNode.removeChild(cv);
+      return false;
+    }
+    ready = true;
+    size();
+    return true;
+  }
+
+  function draw(now) {
+    gl.uniform1f(uP, p);
+    gl.uniform1f(uTime, now / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    cv.style.opacity = p > 0.0005 ? "1" : "0";
+  }
+
+  function frame(now) {
+    if (!last) last = now;
+    var dt = Math.min(64, now - last);
+    last = now;
+    p = Math.max(0, Math.min(1, p + (on ? dt / IN_MS : -dt / OUT_MS)));
+    draw(now);
+    /* keep drifting while the pointer stays on the card; stop dead once it has settled back */
+    if (on || p > 0) {
+      raf = requestAnimationFrame(frame);
+    } else {
+      raf = 0;
+      last = 0;
+      cv.style.opacity = "0";
+    }
+  }
+
+  function run() {
+    if (raf) return;
+    last = 0;
+    raf = requestAnimationFrame(frame);
+  }
+
+  card.addEventListener("pointerenter", function (e) {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    if (!ready && !upload()) return;
+    on = true;
+    run();
+  });
+  card.addEventListener("pointerleave", function () {
+    if (!ready) return;
+    on = false;
+    run();
+  });
+  card.addEventListener("pointercancel", function () {
+    if (!ready) return;
+    on = false;
+    run();
+  });
+
+  /* if the card slides out from under a still pointer, let it settle back */
+  var mx = -1, my = -1;
+  addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+  addEventListener("scroll", function () {
+    if (!on || !ready) return;
+    var r = card.getBoundingClientRect();
+    if (mx < r.left || mx > r.right || my < r.top || my > r.bottom) { on = false; run(); }
+  }, { passive: true });
+
+  addEventListener("resize", function () { if (ready) size(); });
+
+  /* build the texture while the page is idle, so the first hover is smooth and nothing draws before it */
+  function warm() { upload(); }
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 });
+  else setTimeout(warm, 1600);
+
+  if (mqReduce && mqReduce.addEventListener) {
+    mqReduce.addEventListener("change", function (e) {
+      if (!e.matches) return;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (cv.parentNode) cv.parentNode.removeChild(cv);
+      var ext = gl.getExtension("WEBGL_lose_context");
+      if (ext) ext.loseContext();
+      ready = false;
+    });
+  }
+})();
+</script>
+<!-- fx:end -->
 </body>
 </html>
