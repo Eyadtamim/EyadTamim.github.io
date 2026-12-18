@@ -72,7 +72,7 @@ img,canvas{display:block;max-width:100%}
   transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .4s linear;
 }
 .bar.hide{transform:translateY(-130%);opacity:0;pointer-events:none}
-.logo{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1}
+.logo{font-family:var(--display);font-weight:800;font-size:clamp(26px,2.2vw,34px);letter-spacing:-.03em;line-height:.9}
 .logo span{color:var(--lime)}
 .bar__mid{color:var(--ink);opacity:.6}
 .bar__right{display:flex;align-items:center;gap:8px;opacity:.85}
@@ -109,12 +109,13 @@ img,canvas{display:block;max-width:100%}
 
 /* ---------- gate: tilted portrait card over the giant wordmark ---------- */
 .gate{position:relative;background:var(--bg)}
-.gate__stage{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--bg)}
+.gate__stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:var(--bg);z-index:1}
 .gate__word{
   position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);
   font-family:var(--disp);font-weight:800;font-size:min(52vh,36vw);
   letter-spacing:-.05em;line-height:.82;white-space:nowrap;
   color:#33342C;user-select:none;pointer-events:none;
+  transform-origin:50% 100%;will-change:transform;
 }
 .gate__card{
   position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-5deg);
@@ -140,7 +141,12 @@ img,canvas{display:block;max-width:100%}
 }
 
 /* ---------- hero ---------- */
-.hero{position:relative;height:100svh;min-height:580px;overflow:hidden;isolation:isolate;background:var(--bg)}
+.hero{position:relative;z-index:2;height:100svh;min-height:580px;overflow:hidden;isolation:isolate;background:var(--bg);
+  box-shadow:0 -90px 110px -40px rgba(0,0,0,.92)}
+.hero__seam{position:absolute;top:0;left:0;height:1px;width:0;background:var(--lime);z-index:4;
+  box-shadow:0 0 22px rgba(200,247,81,.45);
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 90px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 90px),transparent 100%)}
 .hero__glow{
   position:absolute;inset:-20%;z-index:-1;
   background:radial-gradient(38vmax 38vmax at var(--mx,50%) var(--my,50%),rgba(200,247,81,.10),rgba(200,247,81,.035) 38%,transparent 68%);
@@ -421,6 +427,7 @@ img,canvas{display:block;max-width:100%}
   </section>
 
   <section class="hero" id="hero">
+    <i class="hero__seam" aria-hidden="true"></i>
     <div class="hero__glow" aria-hidden="true"></div>
     <canvas id="heroCanvas" aria-hidden="true"></canvas>
     <p class="hero__role">UI/UX designer <em>&amp;</em> full-stack developer<br>MEAN stack in progress · Zagazig, Egypt</p>
@@ -557,11 +564,51 @@ img,canvas{display:block;max-width:100%}
   var gateCard = document.getElementById("gateCard");
   var gateIn = document.getElementById("gateIn");
   var finePointer = matchMedia("(hover:hover) and (pointer:fine)").matches || !matchMedia("(pointer:coarse)").matches;
-  var gateGeo = { top: 0, h: 0 };
+  var gateGeo = { top: 0, h: 0, stageH: 0, t: 0 };
   function measureGate() {
-    gateEl.style.height = innerHeight + "px";
+    var t = reduced ? 0 : Math.round(innerHeight);
+    gateGeo.t = t;
+    gateGeo.stageH = innerHeight;
+    gateEl.style.height = (innerHeight + t) + "px";
+    heroEl.style.marginTop = t ? (-t) + "px" : "0px";
     gateGeo.top = gateEl.offsetTop;
     gateGeo.h = gateEl.offsetHeight;
+  }
+
+  /* ---------- handoff: the portrait card hands off to the name ---------- */
+  var seamWord = document.querySelector(".gate__word");
+  var seamCap = document.querySelector(".gate__cap");
+  var seamIdx = document.querySelector(".gate__idx");
+  var seamLine = document.querySelector(".hero__seam");
+  var seamName = document.getElementById("heroCanvas");
+  var seamTop = document.querySelector(".hero__top");
+  var seamBottom = document.querySelector(".hero__bottom");
+  var seamRole = document.querySelector(".hero__role");
+
+  function updateSeam() {
+    var T = gateGeo.t;
+    if (!T) { if (seamLine) seamLine.style.width = "100%"; return; }
+    var p = clamp(scrollY / T, 0, 1);
+    var e = p * p * (3 - 2 * p);
+    var q = 1 - e;
+    if (seamWord) {
+      seamWord.style.transform = "translateX(-50%) translateY(" + (-e * 7).toFixed(2) +
+        "vh) scale(" + (1 + e * 0.36).toFixed(3) + ")";
+    }
+    var fade = clamp(1 - p * 1.7, 0, 1).toFixed(3);
+    [seamCap, seamIdx].forEach(function (el) {
+      if (!el) return;
+      el.style.opacity = fade;
+      el.style.transform = "translateY(calc(-50% - " + (e * 30).toFixed(1) + "px))";
+    });
+    if (seamName) seamName.style.transform = "translateY(" + (q * 12).toFixed(2) + "vh)";
+    if (seamTop) seamTop.style.transform = "translateY(" + (q * 34).toFixed(1) + "px)";
+    if (seamBottom) seamBottom.style.transform = "translateY(" + (q * 52).toFixed(1) + "px)";
+    if (seamRole) seamRole.style.transform = "translateY(" + (q * 24).toFixed(1) + "px)";
+    if (seamLine) {
+      seamLine.style.width = (clamp(p * 1.4, 0, 1) * 100).toFixed(1) + "%";
+      seamLine.style.opacity = clamp(1 - (p - 0.78) / 0.2, 0, 1).toFixed(3);
+    }
   }
   /* ---------- splash ---------- */
   var splash = document.getElementById("splash");
@@ -875,7 +922,7 @@ img,canvas{display:block;max-width:100%}
   var lastY = window.scrollY;
   function onScroll() {
     var y = window.scrollY;
-    var gateEnd = gateGeo.top + gateGeo.h - innerHeight - 20;
+    var gateEnd = gateGeo.top + gateGeo.stageH - innerHeight - 20;
     if (y < gateEnd) bar.classList.add("hide");
     else if (lastY < gateEnd) bar.classList.remove("hide");
     else if (y > lastY + 3 && y > gateEnd + innerHeight * 0.5) bar.classList.add("hide");
@@ -928,6 +975,7 @@ img,canvas{display:block;max-width:100%}
       }
     }
     if (projVisible) updateProjects();
+    if (scrollY < gateGeo.t + innerHeight) updateSeam();
     updateProgress();
     requestAnimationFrame(frame);
   }
@@ -941,6 +989,7 @@ img,canvas{display:block;max-width:100%}
     sizeArt();
     measureProjects();
     updateProjects();
+    updateSeam();
     updateProgress();
     onScroll();
     if (reduced) {
