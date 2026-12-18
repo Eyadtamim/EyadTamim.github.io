@@ -143,6 +143,7 @@ img{display:block;max-width:100%}
 .bar__x:hover i:first-child{transform:rotate(135deg)}
 .bar__x:hover i:last-child{transform:rotate(-135deg)}
 .bar__x:focus-visible{outline:2px solid var(--lime-text);outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--lime-text);outline-offset:3px}
 .logo{font-family:var(--display);font-weight:800;font-size:clamp(26px,2.2vw,34px);letter-spacing:-.03em;line-height:.9}
 .logo span{color:var(--lime-text)}
 .bar__back{display:inline-flex;align-items:center;gap:10px;opacity:.85;transition:opacity .25s}
@@ -152,7 +153,7 @@ img{display:block;max-width:100%}
 
 main{position:relative;z-index:1}
 .wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 var(--pad)}
-.hero{padding:clamp(110px,17vh,190px) 0 clamp(26px,4vh,50px)}
+.hero{padding:clamp(110px,17vh,190px) var(--pad) clamp(26px,4vh,50px)}
 .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
 .kicker::before{content:"";width:26px;height:1px;background:var(--muted)}
 .hero h1{font-family:var(--display);font-weight:800;letter-spacing:-.05em;line-height:.84;
@@ -269,10 +270,10 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
     <div><dt>Role</dt><dd>UX research, UX/UI design</dd></div>
     <div><dt>Timeline</dt><dd>Aug – Sep 2025</dd></div>
     <div><dt>Tools</dt><dd>Figma</dd></div>
-    <div><dt>Scope</dt><dd>~20 screens, linked prototype</dd></div>
+    <div><dt>Outcome</dt><dd>About 20 screens and a linked prototype of the four-step booking, including the split payment</dd></div>
   </dl>
 </section>
-<div class="wrap cover"><figure data-reveal><div class="shot"><img src="kyx-cover.webp" alt="Cover — KYX UI case study" width="1400" height="1095" decoding="async"></div><figcaption>Cover — KYX UI case study</figcaption></figure></div>
+<div class="wrap cover"><figure data-reveal><div class="shot"><img src="kyx-cover.webp" alt="KYX case study cover: the KYX wordmark on a dark green panel beside tilted phone screens showing a court booking with day and time slots and a list of pitches" width="1400" height="1095" decoding="async"></div><figcaption>Cover — KYX UI case study</figcaption></figure></div>
 <section class="block"><div class="wrap">
   <p class="kicker">01 — The problem</p>
   <h2>Booking a pitch is four phone calls and a <em>group chat</em></h2>
