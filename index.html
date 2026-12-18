@@ -1203,11 +1203,40 @@ img,canvas{display:block;max-width:100%}
   }
   setTimeout(function () { layoutAll(); }, 600);
 
-  /* ---------- always start at the top ---------- */
-  function toTop() { window.scrollTo(0, 0); }
+  /* ---------- start at the top, unless we are coming back from a case study ---------- */
+  var backY = null, didRestore = false;
+  try { var bv = sessionStorage.getItem("et-back"); if (bv !== null) { backY = parseInt(bv, 10) || 0; sessionStorage.removeItem("et-back"); } } catch (e) {}
+
+  document.querySelectorAll('a[href$=".html"]').forEach(function (a) {
+    a.addEventListener("click", function () {
+      try { sessionStorage.setItem("et-back", String(Math.round(scrollY))); } catch (e) {}
+    });
+  });
+
+  var userScrolled = false;
+  addEventListener("wheel", function () { userScrolled = true; }, { passive: true });
+  addEventListener("touchstart", function () { userScrolled = true; }, { passive: true });
+  addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === " " || e.key === "PageDown" || e.key === "PageUp" || e.key === "End" || e.key === "Home") userScrolled = true;
+  });
+
+  function toTop() {
+    if (backY !== null && !didRestore) {
+      didRestore = true;
+      window.scrollTo(0, backY);
+      requestAnimationFrame(function () { window.scrollTo(0, backY); });
+      setTimeout(function () { if (!userScrolled) { layoutAll(); window.scrollTo(0, backY); } }, 420);
+      return;
+    }
+    if (didRestore) return;
+    window.scrollTo(0, 0);
+  }
   toTop();
   addEventListener("load", function () { toTop(); requestAnimationFrame(toTop); });
-  addEventListener("pageshow", function (e) { if (!e.persisted) { toTop(); requestAnimationFrame(toTop); } });
+  addEventListener("pageshow", function (e) {
+    if (e.persisted) { try { sessionStorage.removeItem("et-back"); } catch (err) {} return; }
+    toTop(); requestAnimationFrame(toTop);
+  });
 })();
 </script>
 </body>

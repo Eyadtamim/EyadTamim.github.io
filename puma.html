@@ -118,9 +118,18 @@ img{display:block;max-width:100%}
 .progress i{display:block;height:100%;width:0;background:var(--lime-text)}
 
 .bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:18px var(--pad);background:var(--bg);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .3s linear}
-.bar.hide{transform:translateY(-120%);opacity:0;pointer-events:none}
+  padding:11px var(--pad);background:var(--bg);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  border-bottom:1px solid transparent;transition:border-color .35s linear}
+.bar.is-stuck{border-bottom-color:var(--line)}
+.bar__x{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:44px;height:44px;border:1px solid var(--line-2);color:var(--ink);transition:border-color .3s,opacity .25s}
+.bar__x i{position:absolute;width:15px;height:1px;background:currentColor;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.bar__x i:first-child{transform:rotate(45deg)}
+.bar__x i:last-child{transform:rotate(-45deg)}
+.bar__x:hover{border-color:var(--ink)}
+.bar__x:hover i:first-child{transform:rotate(135deg)}
+.bar__x:hover i:last-child{transform:rotate(-135deg)}
+.bar__x:focus-visible{outline:2px solid var(--lime-text);outline-offset:3px}
 .logo{font-family:var(--display);font-weight:800;font-size:clamp(26px,2.2vw,34px);letter-spacing:-.03em;line-height:.9}
 .logo span{color:var(--lime-text)}
 .bar__back{display:inline-flex;align-items:center;gap:10px;opacity:.85;transition:opacity .25s}
@@ -235,8 +244,8 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
 <div class="grain" aria-hidden="true"></div>
 <div class="progress" aria-hidden="true"><i></i></div>
 <header class="bar">
+  <a class="bar__x" href="index.html" aria-label="Back to all work" title="Back to all work"><i aria-hidden="true"></i><i aria-hidden="true"></i></a>
   <a class="logo" href="index.html">ET<span>.</span></a>
-  <a class="bar__back" href="index.html"><i aria-hidden="true"></i>All work</a>
 </header>
 <main>
 <section class="hero wrap">
@@ -326,13 +335,27 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
   }, {threshold:.12, rootMargin:"0px 0px -6% 0px"});
   document.querySelectorAll("[data-reveal]").forEach(function(el){ io.observe(el); });
 
-  var barEl=document.querySelector(".bar"), lastBarY=0;
-  addEventListener("scroll", function(){
-    var y=scrollY;
-    if(y>120 && y>lastBarY+4) barEl.classList.add("hide");
-    else if(y<lastBarY-4 || y<=120) barEl.classList.remove("hide");
-    lastBarY=y;
-  }, {passive:true});
+  var barEl=document.querySelector(".bar"), barStuck=false;
+  function barUpdate(){
+    var stuck = scrollY > 8;
+    if(stuck !== barStuck){ barStuck = stuck; barEl.classList.toggle("is-stuck", stuck); }
+  }
+  addEventListener("scroll", barUpdate, {passive:true});
+  barUpdate();
+
+  var xEl=document.querySelector(".bar__x");
+  if(xEl){
+    xEl.addEventListener("click", function(e){
+      try{
+        var fromHome=false, ref=document.referrer;
+        if(ref && ref.indexOf(location.origin)===0){
+          var path=new URL(ref).pathname;
+          fromHome = /\/$/.test(path) || /index\.html$/.test(path);
+        }
+        if(fromHome && history.length>1){ e.preventDefault(); history.back(); }
+      }catch(err){}
+    });
+  }
 
   var prog=document.querySelector(".progress i"), docH=1, last=-1;
   function measure(){ docH = Math.max(1, document.documentElement.scrollHeight - innerHeight); }
