@@ -400,6 +400,8 @@ html[data-theme="light"] .gate__card{border-width:4px}
 }
 .pcard__media{position:relative;display:block;aspect-ratio:808/632;overflow:hidden;background:var(--surface-2)}
 .pcard__img{display:block;width:100%;height:100%;object-fit:cover}
+.pcard__media.is-fit{background:#000}
+.pcard__media.is-fit .pcard__img{object-fit:contain}
 .pcard__tag{
   position:absolute;left:14px;top:14px;z-index:2;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--chip-ink);background:var(--chip);border:1px solid var(--chip-line);padding:7px 11px;
@@ -729,11 +731,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
         <p class="kicker">03 — Selected work</p>
         <p class="projects__count"><span id="pjIdx">01</span> / 04</p>
       </div>
-      <p class="projects__ghost" id="pjGhost" aria-hidden="true">Travora</p>
+      <p class="projects__ghost" id="pjGhost" aria-hidden="true">STRYDE</p>
       <div class="projects__stage" id="stage">
+        <a class="pcard" href="stryde.html" data-cursor="grow">
+          <span class="pcard__media">
+            <img class="pcard__img" src="stryde-cover.webp" alt="STRYDE case study cover: the STRYDE wordmark over a light grid, a desktop storefront with a red &quot;Own your pace&quot; hero and a white tee product card, and the headline &quot;The outfit is the easy part&quot;" width="1400" height="1095" decoding="async" fetchpriority="low">
+          </span>
+          <span class="pcard__cap">
+            <span><span class="pcard__name">STRYDE</span><span class="pcard__desc">Multi-brand store for sneakers, tees and hoodies. A <span class="nw">self-initiated</span> concept, 14 screens on one system.</span></span>
+            <span class="pcard__cta">Read case study ↗</span>
+          </span>
+        </a>
         <a class="pcard" href="travora.html" data-cursor="grow">
           <span class="pcard__media">
-            <img class="pcard__img" src="travora-cover.webp" alt="Travora case study cover: the Travora wordmark on a dark violet panel beside phone screens showing the app splash and a flight list over a route map" width="1400" height="1095" decoding="async" fetchpriority="low">
+            <img class="pcard__img" src="travora-cover.webp" alt="Travora case study cover: a navy panel with the Travora wordmark, the headline Smart Baggage Flight Intelligence and the project credits, beside two phone screens showing the flight tracker map and the app splash" width="1240" height="970" decoding="async" fetchpriority="low">
           </span>
           <span class="pcard__cap">
             <span><span class="pcard__name">Travora</span><span class="pcard__desc">Smart baggage logistics and flight intelligence — live bag and flight tracking on a design system built on tokens.</span></span>
@@ -741,8 +752,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
           </span>
         </a>
         <a class="pcard" href="kyx.html" data-cursor="grow">
-          <span class="pcard__media">
-            <img class="pcard__img" src="kyx-cover.webp" alt="KYX case study cover: the KYX wordmark on a dark green panel beside tilted phone screens showing a court booking with day and time slots and a list of pitches" width="1400" height="1095" decoding="async" fetchpriority="low">
+          <span class="pcard__media is-fit">
+            <img class="pcard__img" src="kyx-cover.webp" alt="KYX case study cover: a black panel with the KYX wordmark, the headline UI/UX Case Study for Court Booking App and the project credits, beside a phone screen showing the app sign-in screen" width="1280" height="797" decoding="async" fetchpriority="low">
           </span>
           <span class="pcard__cap">
             <span><span class="pcard__name">KYX</span><span class="pcard__desc">Sports pitch booking — finding a slot, confirming it, and knowing the pitch is yours.</span></span>
@@ -751,19 +762,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
         </a>
         <a class="pcard" href="puma.html" data-cursor="grow">
           <span class="pcard__media">
-            <img class="pcard__img" src="puma-cover.webp" alt="PUMA case study cover: the PUMA wordmark on a dark red panel beside three phone screens showing the store home, a product page with size selection, and a checkout" width="1400" height="1095" decoding="async" fetchpriority="low">
+            <img class="pcard__img" src="puma-cover.webp" alt="PUMA case study cover: a black panel with the headline For Ever Faster, UI Case Study and a short project line, beside a phone screen showing the PUMA store home" width="1240" height="970" decoding="async" fetchpriority="low">
           </span>
           <span class="pcard__cap">
             <span><span class="pcard__name">PUMA</span><span class="pcard__desc">E-commerce app and re-branding — fast product discovery and a short path to buying.</span></span>
-            <span class="pcard__cta">Read case study ↗</span>
-          </span>
-        </a>
-        <a class="pcard" href="stryde.html" data-cursor="grow">
-          <span class="pcard__media">
-            <img class="pcard__img" src="stryde-cover.webp" alt="STRYDE case study cover: the STRYDE wordmark over a light grid, a desktop storefront with a red &quot;Own your pace&quot; hero and a white tee product card, and the headline &quot;The outfit is the easy part&quot;" width="1400" height="1095" decoding="async" fetchpriority="low">
-          </span>
-          <span class="pcard__cap">
-            <span><span class="pcard__name">STRYDE</span><span class="pcard__desc">Multi-brand store for sneakers, tees and hoodies. A <span class="nw">self-initiated</span> concept, 14 screens on one system.</span></span>
             <span class="pcard__cta">Read case study ↗</span>
           </span>
         </a>
@@ -1311,6 +1313,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
     addEventListener("scroll", updateTopBtn, { passive: true });
     addEventListener("resize", updateTopBtn);
     updateTopBtn();
+  }
+
+  /* ---------- logo: smooth scroll to the top instead of the anchor jump ---------- */
+  var logoLink = document.querySelector('a.logo[href="#top"]');
+  if (logoLink) {
+    logoLink.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      if (history.replaceState) history.replaceState(null, "", "#top");
+    });
   }
 
   /* ---------- copy the email address ---------- */
