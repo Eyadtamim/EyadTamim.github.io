@@ -255,6 +255,20 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
 .spec dd{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(.95rem,1.15vw,1.1rem);letter-spacing:-.01em;line-height:1.3}
 @media (max-width:860px){.intro{grid-template-columns:1fr}}
 .closing{margin-top:18px;font-size:13px;line-height:1.65;color:var(--muted);max-width:62ch}
+/* ---------- stryde: admin section ---------- */
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,2.8vw,40px) clamp(18px,2.2vw,32px)}
+.admin-grid figure{margin:0}
+.admin-grid .shot, .admin-states .shot{background:var(--surface-2)}
+.admin-grid img, .admin-states img{width:100%;height:auto;display:block}
+.admin-states{margin-top:clamp(38px,5.5vh,64px);padding-top:clamp(24px,3.2vh,38px);border-top:1px solid var(--line)}
+.admin-states__label{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.admin-states__p{margin-top:12px;max-width:64ch;font-size:clamp(15px,1.12vw,17.5px);line-height:1.68;color:var(--body-soft)}
+.admin-states__grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:clamp(14px,1.6vw,22px);margin-top:clamp(20px,2.6vh,30px)}
+@media (max-width:860px){
+  .admin-grid{grid-template-columns:1fr}
+  .admin-states__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){.admin-states__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 </style>
 <script>
 (function(){
@@ -349,7 +363,36 @@ a.cbtn:hover .cbtn__rule{transform:translateX(5px)}
 </div></section>
 <div class="wrap-wide shot-block"><figure data-reveal><div class="shot"><img src="stryde-12-edge-states.webp" alt="Edge state screens: a store locator, a lost page and an empty bag, each repeating the header, search and red action" width="1400" height="1139" loading="lazy" decoding="async"></div><figcaption>Edge states — store locator, lost page, empty bag</figcaption></figure></div>
 <section class="block"><div class="wrap">
-  <p class="kicker">10 — Takeaway</p>
+  <p class="kicker">10 — Admin</p>
+  <h2>Fourteen more screens <em>behind the counter</em></h2>
+  <p>The storefront is fourteen screens. The back office is the other fourteen: same type, same red, same rule that every screen answers one question. It covers a working day end to end, from what sold and what is running low to what to pack, who bought it and what goes on sale.</p>
+</div></section>
+<div class="wrap-wide shot-block">
+  <div class="admin-grid">
+    <figure data-reveal><div class="shot"><img src="stryde-admin-01-overview.webp" alt="Overview screen: revenue, orders, average order value and low stock in one row, a revenue trend line, top products by units sold, and the three most recent orders with their fulfilment status" width="1400" height="1013" loading="lazy" decoding="async"></div><figcaption>Overview — the store in one glance</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-02-orders.webp" alt="Orders screen: status tabs from new to returned, search, payment and date filters, and a table of orders with customer, total, payment and fulfilment badges" width="1400" height="972" loading="lazy" decoding="async"></div><figcaption>Orders — one queue for every channel</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-03-order-detail.webp" alt="Order detail screen: the items in the order, a summary with subtotal, shipping and total paid, the fulfilment picker, the customer with shipping address, and a status timeline" width="1400" height="990" loading="lazy" decoding="async"></div><figcaption>Order detail — the whole order on one page</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-04-products.webp" alt="Products screen: search, brand, category and status filters with bulk actions, and a table of products with SKU, brand, price, stock and status badges including low stock and out of stock" width="1400" height="972" loading="lazy" decoding="async"></div><figcaption>Products — stock and status in one table</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-05-product-editor.webp" alt="Product editor: basics, media, pricing and stock by size on the left, publishing controls and a live storefront preview on the right" width="1400" height="1116" loading="lazy" decoding="async"></div><figcaption>Product editor — content, price, stock</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-06-customers.webp" alt="Customers screen: a list of customers with order count, total spent, last order date and a VIP, returning or new segment" width="1400" height="972" loading="lazy" decoding="async"></div><figcaption>Customers — who buys, and how often</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-07-categories.webp" alt="Categories screen: storefront order with drag handles, category names, storefront paths, product counts and visibility" width="1400" height="972" loading="lazy" decoding="async"></div><figcaption>Categories — storefront order, dragged</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-08-discounts.webp" alt="Discounts screen: discount codes with offer, redemptions, status and end date, beside a form to create a discount with type, value, minimum order and limits" width="1400" height="972" loading="lazy" decoding="async"></div><figcaption>Discounts — codes, rules and usage</figcaption></figure>
+    <figure data-reveal><div class="shot"><img src="stryde-admin-09-settings.webp" alt="Settings screen: store details, order identifiers, shipping zones by governorate with their rates, and payment methods with their status" width="1400" height="972" loading="lazy" decoding="async"></div><figcaption>Settings — store, shipping and payment</figcaption></figure>
+  </div>
+  <div class="admin-states">
+    <p class="admin-states__label">States</p>
+    <p class="admin-states__p">The moments between data: a list still loading, a search that finds nothing, an empty queue on a quiet morning, a save that lands, and the last question before a product is deleted.</p>
+    <div class="admin-states__grid">
+      <figure data-reveal><div class="shot"><img src="stryde-admin-10-orders-empty.webp" alt="Orders screen in its empty state: a new-orders tab at zero and a message that new orders will appear as soon as a customer checks out" width="900" height="625" loading="lazy" decoding="async"></div><figcaption>Orders — empty</figcaption></figure>
+      <figure data-reveal><div class="shot"><img src="stryde-admin-11-products-loading.webp" alt="Products screen while loading: grey placeholder rows under a loading label" width="900" height="625" loading="lazy" decoding="async"></div><figcaption>Products — loading</figcaption></figure>
+      <figure data-reveal><div class="shot"><img src="stryde-admin-12-products-empty.webp" alt="Products screen with no matches: a search with a brand filter applied and a no-products-match message with a clear-filters action" width="900" height="625" loading="lazy" decoding="async"></div><figcaption>Products — no results</figcaption></figure>
+      <figure data-reveal><div class="shot"><img src="stryde-admin-13-editor-saved.webp" alt="Product editor after saving, with a confirmation toast reading product updated" width="900" height="718" loading="lazy" decoding="async"></div><figcaption>Editor — saved</figcaption></figure>
+      <figure data-reveal><div class="shot"><img src="stryde-admin-14-editor-delete.webp" alt="Product editor with a delete confirmation dialog asking delete product, with cancel and delete actions" width="900" height="718" loading="lazy" decoding="async"></div><figcaption>Editor — delete</figcaption></figure>
+    </div>
+  </div>
+</div>
+<section class="block"><div class="wrap">
+  <p class="kicker">11 — Takeaway</p>
   <h2>What I <em>took from it</em></h2>
   <p>Structure before surface is the habit this project gave me: settle the decision in greyscale, and colour becomes an argument instead of decoration. The hardest work in a marketplace is not the browsing, it is the handover between brands, the bag, the total, the delivery date. Designing fourteen screens instead of one page is what showed me where those handovers break.</p>
 </div></section>
